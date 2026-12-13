@@ -28,6 +28,7 @@ const COLOR = 0x2E8B57;
 
 const commands = [
   new SlashCommandBuilder().setName("bus-setup").setDescription("Create the recommended Bus Bound community layout (admin only)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+  new SlashCommandBuilder().setName("bus-audit").setDescription("Check the recommended community categories and channels (admin only)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   new SlashCommandBuilder().setName("busbound").setDescription("Welcome to Brandon's Bus Bound Community"),
   new SlashCommandBuilder().setName("bus-help").setDescription("Show the Bus Bound bot command guide"),
   new SlashCommandBuilder().setName("bus-info").setDescription("Learn about Bus Bound"),
@@ -101,6 +102,40 @@ client.on("interactionCreate", async interaction => {
           }
         }
         return interaction.editReply({ embeds: [panel("🛠️ Bus Bound Server Setup", "Setup finished without deleting or renaming existing channels.\n\n**Categories created:** " + created.categories + "\n**Channels created:** " + created.channels + "\n**Already present:** " + created.existing + "\n\nReview the new layout and adjust channel permissions as needed.")] });
+      }
+
+
+      case "bus-audit": {
+        const guild = interaction.guild;
+        if (!guild) return interaction.reply({ content: "Run this inside your Discord server.", ephemeral: true });
+        await interaction.deferReply({ ephemeral: true });
+        const layout = [
+          { category: "📌・COMMUNITY INFO", channels: ["👋・welcome", "📜・rules", "📢・announcements", "📰・community-updates", "ℹ️・about-server"] },
+          { category: "🚌・BUS BOUND", channels: ["💬・bus-bound-chat", "🗺️・routes-and-maps", "🚌・buses-and-builds", "🎮・gameplay", "📸・screenshots-and-clips"] },
+          { category: "🌎・COMMUNITY", channels: ["💭・general-chat", "🤝・introductions", "🎉・community-events"] },
+          { category: "🛟・HELP & SUPPORT", channels: ["❓・questions", "🆘・support"] }
+        ];
+        const missing = [];
+        let categoryCount = 0, channelCount = 0;
+        for (const section of layout) {
+          const category = guild.channels.cache.find(ch => ch.type === 4 && ch.name === section.category);
+          if (!category) {
+            missing.push("Missing category: " + section.category);
+            continue;
+          }
+          categoryCount++;
+          for (const channelName of section.channels) {
+            const channel = guild.channels.cache.find(ch => ch.type === 0 && ch.name === channelName && ch.parentId === category.id);
+            if (!channel) missing.push("Missing channel: " + channelName + " (under " + section.category + ")");
+            else channelCount++;
+          }
+        }
+        const expectedCategories = layout.length;
+        const expectedChannels = layout.reduce((sum, section) => sum + section.channels.length, 0);
+        const summary = missing.length === 0
+          ? "✅ **Audit passed — no missing layout items found.**"
+          : "⚠️ **Audit found " + missing.length + " issue(s).**\n\n" + missing.map((item, i) => (i + 1) + ". " + item).join("\\n");
+        return interaction.editReply({ embeds: [panel("🔎 Bus Bound Community Audit", summary + "\\n\\n**Expected:** " + expectedCategories + " categories · " + expectedChannels + " channels\\n**Found:** " + categoryCount + " categories · " + channelCount + " channels\\n\\nUse `/bus-setup` to safely add missing layout items; it does not delete or rename existing channels.")] });
       }
 
       case "busbound":
