@@ -134,14 +134,14 @@ client.on("interactionCreate", async interaction => {
         const expectedChannels = layout.reduce((sum, section) => sum + section.channels.length, 0);
         const summary = missing.length === 0
           ? "✅ **Audit passed — no missing layout items found.**"
-          : "⚠️ **Audit found " + missing.length + " issue(s).**\n\n" + missing.map((item, i) => (i + 1) + ". " + item).join("\\n");
-        return interaction.editReply({ embeds: [panel("🔎 Bus Bound Community Audit", summary + "\\n\\n**Expected:** " + expectedCategories + " categories · " + expectedChannels + " channels\\n**Found:** " + categoryCount + " categories · " + channelCount + " channels\\n\\nUse `/bus-setup` to safely add missing layout items; it does not delete or rename existing channels.")] });
+          : "⚠️ **Audit found " + missing.length + " issue(s).**\n\n" + missing.map((item, i) => (i + 1) + ". " + item).join("\n");
+        return interaction.editReply({ embeds: [panel("🔎 Bus Bound Community Audit", summary + "\n\n**Expected:** " + expectedCategories + " categories · " + expectedChannels + " channels\\n**Found:** " + categoryCount + " categories · " + channelCount + " channels\\n\\nUse `/bus-setup` to safely add missing layout items; it does not delete or rename existing channels.")] });
       }
 
       case "busbound":
         return interaction.reply({ embeds: [panel("🚌 Welcome aboard!", "Welcome to **Brandon's Bus Bound Community**!\n\n🚍 Talk Bus Bound gameplay, routes, buses, and driving experiences.\n🗺️ Share your favorite routes and discoveries.\n🤝 Be respectful and help fellow drivers.\n\n**Real routes. Great rides. One community.**")] });
       case "bus-help":
-        return interaction.reply({ embeds: [panel("🛠️ Bus Bound Bot Commands", "**Community**\n/busbound — welcome panel\n/bus-info — game overview\n/bus-routes — route sharing tips\n/bus-about — community details\n/bus-stats — server stats\n/bus-support — support guidance\n\n**Staff**\n/bus-announce — announcement\n/bus-update — community update\n/bus-welcome — welcome a member")] });
+        return interaction.reply({ embeds: [panel("🛠️ Bus Bound Bot Commands", "**Community**\n/busbound — welcome panel\n/bus-audit — check server layout (admin only)\n/bus-info — game overview\n/bus-routes — route sharing tips\n/bus-about — community details\n/bus-stats — server stats\n/bus-support — support guidance\n\n**Staff**\n/bus-announce — announcement\n/bus-update — community update\n/bus-welcome — welcome a member")] });
       case "bus-info":
         return interaction.reply({ embeds: [panel("🚍 About Bus Bound", "Bus Bound is a bus-driving simulation experience. Use this community to chat about gameplay, buses, routes, tips, and your experiences. Share game details and media in the appropriate channels.")] });
       case "bus-routes":
