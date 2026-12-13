@@ -4,6 +4,7 @@ A Discord.js bot for Brandon's Bus Bound community. It provides community inform
 
 ## Commands
 - `/bus-setup` — create recommended Discord categories/channels (Administrator; creates missing only)
+- `/bus-audit` — audit expected categories/channels (Administrator)
 - `/busbound` — community welcome panel
 - `/bus-help` — command guide
 - `/bus-info` — Bus Bound game overview
@@ -37,4 +38,6 @@ The static community website lives in `website/`.
 2. Set **Root Directory** to `website`.
 3. Framework preset: **Other**; build command: leave blank; output directory: `.`.
 4. Deploy. Vercel Git integration can auto-deploy on commits.
-5. The Discord join button currently has an invite-coming-soon placeholder. Replace it with the permanent community invite when available.
+5. Public website: https://bus-bound-community-website.vercel.app
+6. Discord invite: https://discord.gg/BdTPDuaVv2
+7. Vercel is connected to GitHub and automatically deploys commits to `main` from the `website/` directory.
