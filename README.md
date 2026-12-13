@@ -3,6 +3,7 @@
 A Discord.js bot for Brandon's Bus Bound community. It provides community information, route/map discussions, server stats, announcements, updates, and support guidance.
 
 ## Commands
+- `/bus-setup` — create recommended Discord categories/channels (Administrator; creates missing only)
 - `/busbound` — community welcome panel
 - `/bus-help` — command guide
 - `/bus-info` — Bus Bound game overview
@@ -28,3 +29,12 @@ Render auto-deploys when commits reach the connected branch.
 
 ## Safety
 Never commit your bot token or put it in chat. Store it only in Render environment variables.
+
+
+## Website (Vercel)
+The static community website lives in `website/`.
+1. Import this GitHub repository into Vercel.
+2. Set **Root Directory** to `website`.
+3. Framework preset: **Other**; build command: leave blank; output directory: `.`.
+4. Deploy. Vercel Git integration can auto-deploy on commits.
+5. The Discord join button currently has an invite-coming-soon placeholder. Replace it with the permanent community invite when available.
