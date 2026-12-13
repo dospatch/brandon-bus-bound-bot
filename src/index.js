@@ -139,7 +139,7 @@ client.on("interactionCreate", async interaction => {
         const summary = missing.length === 0
           ? "✅ **Audit passed — no missing layout items found.**"
           : "⚠️ **Audit found " + missing.length + " issue(s).**\n\n" + missing.map((item, i) => (i + 1) + ". " + item).join("\n");
-        return interaction.editReply({ embeds: [panel("🔎 Bus Bound Community Audit", summary + "\n\n**Expected:** " + expectedCategories + " categories · " + expectedChannels + " channels\\n**Found:** " + categoryCount + " categories · " + channelCount + " channels\\n\\nUse `/bus-setup` to safely add missing layout items; it does not delete or rename existing channels.")] });
+        return interaction.editReply({ embeds: [panel("🔎 Bus Bound Community Audit", summary + "\n\n**Expected:** " + expectedCategories + " categories · " + expectedChannels + " channels\n**Found:** " + categoryCount + " categories · " + channelCount + " channels\\n\\nUse `/bus-setup` to safely add missing layout items; it does not delete or rename existing channels.")] });
       }
 
       case "busbound":
