@@ -82,7 +82,7 @@ client.on("interactionCreate", async interaction => {
         if (!guild) return interaction.reply({ content: "Run this inside your Discord server.", ephemeral: true });
         await interaction.deferReply({ ephemeral: true });
         const botMember = guild.members.me ?? await guild.members.fetch(client.user.id).catch(() => null);
-        if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageChannels) || !botMember.permissions.has(PermissionFlagsBits.ViewChannels)) {
+        if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageChannels) || !botMember.permissions.has(PermissionFlagsBits.ViewChannel)) {
           return interaction.editReply({ content: "⛔ I need **Manage Channels** and **View Channels** server permissions before I can build the layout. In Server Settings → Roles, enable these permissions for my bot role, then run `/bus-setup` again." });
         }
         const layout = [
