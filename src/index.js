@@ -27,6 +27,7 @@ const BRAND = "Brandon's Bus Bound Community";
 const COLOR = 0x2E8B57;
 
 const commands = [
+  new SlashCommandBuilder().setName("bus-setup").setDescription("Create the recommended Bus Bound community layout (admin only)").setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
   new SlashCommandBuilder().setName("busbound").setDescription("Welcome to Brandon's Bus Bound Community"),
   new SlashCommandBuilder().setName("bus-help").setDescription("Show the Bus Bound bot command guide"),
   new SlashCommandBuilder().setName("bus-info").setDescription("Learn about Bus Bound"),
@@ -74,6 +75,34 @@ client.on("interactionCreate", async interaction => {
     }
 
     switch (name) {
+
+      case "bus-setup": {
+        const guild = interaction.guild;
+        if (!guild) return interaction.reply({ content: "Run this inside your Discord server.", ephemeral: true });
+        await interaction.deferReply({ ephemeral: true });
+        const layout = [
+          { category: "📌・COMMUNITY INFO", channels: ["👋・welcome", "📜・rules", "📢・announcements", "📰・community-updates", "ℹ️・about-server"] },
+          { category: "🚌・BUS BOUND", channels: ["💬・bus-bound-chat", "🗺️・routes-and-maps", "🚌・buses-and-builds", "🎮・gameplay", "📸・screenshots-and-clips"] },
+          { category: "🌎・COMMUNITY", channels: ["💭・general-chat", "🤝・introductions", "🎉・community-events"] },
+          { category: "🛟・HELP & SUPPORT", channels: ["❓・questions", "🆘・support"] }
+        ];
+        const created = { categories: 0, channels: 0, existing: 0 };
+        for (const section of layout) {
+          let category = guild.channels.cache.find(ch => ch.type === 4 && ch.name === section.category);
+          if (!category) {
+            category = await guild.channels.create({ name: section.category, type: 4, reason: "Bus Bound community setup command" });
+            created.categories++;
+          }
+          for (const channelName of section.channels) {
+            const existing = guild.channels.cache.find(ch => ch.type === 0 && ch.name === channelName && ch.parentId === category.id);
+            if (existing) { created.existing++; continue; }
+            await guild.channels.create({ name: channelName, type: 0, parent: category.id, reason: "Bus Bound community setup command" });
+            created.channels++;
+          }
+        }
+        return interaction.editReply({ embeds: [panel("🛠️ Bus Bound Server Setup", "Setup finished without deleting or renaming existing channels.\n\n**Categories created:** " + created.categories + "\n**Channels created:** " + created.channels + "\n**Already present:** " + created.existing + "\n\nReview the new layout and adjust channel permissions as needed.")] });
+      }
+
       case "busbound":
         return interaction.reply({ embeds: [panel("🚌 Welcome aboard!", "Welcome to **Brandon's Bus Bound Community**!\n\n🚍 Talk Bus Bound gameplay, routes, buses, and driving experiences.\n🗺️ Share your favorite routes and discoveries.\n🤝 Be respectful and help fellow drivers.\n\n**Real routes. Great rides. One community.**")] });
       case "bus-help":
