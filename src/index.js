@@ -81,6 +81,10 @@ client.on("interactionCreate", async interaction => {
         const guild = interaction.guild;
         if (!guild) return interaction.reply({ content: "Run this inside your Discord server.", ephemeral: true });
         await interaction.deferReply({ ephemeral: true });
+        const botMember = guild.members.me ?? await guild.members.fetch(client.user.id).catch(() => null);
+        if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageChannels) || !botMember.permissions.has(PermissionFlagsBits.ViewChannels)) {
+          return interaction.editReply({ content: "⛔ I need **Manage Channels** and **View Channels** server permissions before I can build the layout. In Server Settings → Roles, enable these permissions for my bot role, then run `/bus-setup` again." });
+        }
         const layout = [
           { category: "📌・COMMUNITY INFO", channels: ["👋・welcome", "📜・rules", "📢・announcements", "📰・community-updates", "ℹ️・about-server"] },
           { category: "🚌・BUS BOUND", channels: ["💬・bus-bound-chat", "🗺️・routes-and-maps", "🚌・buses-and-builds", "🎮・gameplay", "📸・screenshots-and-clips"] },
@@ -171,7 +175,13 @@ client.on("interactionCreate", async interaction => {
     }
   } catch (error) {
     console.error("Command error:", error);
-    const response = { content: "⚠️ Something went wrong while running that command.", ephemeral: true };
+    const missingPermissions = error?.code === 50013 || error?.rawError?.code === 50013;
+    const response = {
+      content: missingPermissions
+        ? "⛔ Discord denied this action (**Missing Permissions**). Check my role has the required server/channel permissions and is positioned appropriately. For `/bus-setup`, I specifically need **Manage Channels** and **View Channels**."
+        : "⚠️ Something went wrong while running that command. Please check the Render logs for the command error.",
+      ephemeral: true
+    };
     if (interaction.replied || interaction.deferred) await interaction.followUp(response).catch(() => {});
     else await interaction.reply(response).catch(() => {});
   }
