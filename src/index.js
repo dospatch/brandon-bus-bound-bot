@@ -1,0 +1,112 @@
+require("dotenv").config();
+const {
+  Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder,
+  EmbedBuilder, PermissionFlagsBits
+} = require("discord.js");
+
+const { BOT_TOKEN, CLIENT_ID, GUILD_ID, STAFF_ROLE_ID } = process.env;
+if (!BOT_TOKEN || !CLIENT_ID) {
+  console.error("Missing BOT_TOKEN or CLIENT_ID environment variable.");
+  process.exit(1);
+}
+
+const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+const BRAND = "Brandon's Bus Bound Community";
+const COLOR = 0x2E8B57;
+
+const commands = [
+  new SlashCommandBuilder().setName("busbound").setDescription("Welcome to Brandon's Bus Bound Community"),
+  new SlashCommandBuilder().setName("bus-help").setDescription("Show the Bus Bound bot command guide"),
+  new SlashCommandBuilder().setName("bus-info").setDescription("Learn about Bus Bound"),
+  new SlashCommandBuilder().setName("bus-routes").setDescription("Get guidance for sharing routes and gameplay"),
+  new SlashCommandBuilder().setName("bus-about").setDescription("About Brandon's Bus Bound Community"),
+  new SlashCommandBuilder().setName("bus-stats").setDescription("Show live Discord community stats"),
+  new SlashCommandBuilder().setName("bus-support").setDescription("Get community support guidance"),
+  new SlashCommandBuilder().setName("bus-announce").setDescription("Post a staff announcement")
+    .addStringOption(o => o.setName("message").setDescription("Announcement text").setRequired(true).setMaxLength(1800)),
+  new SlashCommandBuilder().setName("bus-update").setDescription("Post a staff community update")
+    .addStringOption(o => o.setName("title").setDescription("Update title").setRequired(true).setMaxLength(100))
+    .addStringOption(o => o.setName("details").setDescription("Update details").setRequired(true).setMaxLength(1800)),
+  new SlashCommandBuilder().setName("bus-welcome").setDescription("Post a welcome message for new community members")
+    .addUserOption(o => o.setName("member").setDescription("Member to welcome").setRequired(true))
+].map(c => c.toJSON());
+
+async function registerCommands() {
+  const rest = new REST({ version: "10" }).setToken(BOT_TOKEN);
+  const route = GUILD_ID
+    ? Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID)
+    : Routes.applicationCommands(CLIENT_ID);
+  await rest.put(route, { body: commands });
+  console.log(`Registered ${commands.length} slash commands (${GUILD_ID ? "guild" : "global"} scope).`);
+}
+
+function panel(title, description) {
+  return new EmbedBuilder().setColor(COLOR).setTitle(title).setDescription(description)
+    .setFooter({ text: BRAND }).setTimestamp();
+}
+
+function isStaff(interaction) {
+  if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
+  if (STAFF_ROLE_ID && interaction.member?.roles?.cache?.has(STAFF_ROLE_ID)) return true;
+  return false;
+}
+
+client.once("ready", () => console.log(`🚌 Online as ${client.user.tag}`));
+
+client.on("interactionCreate", async interaction => {
+  if (!interaction.isChatInputCommand()) return;
+  const name = interaction.commandName;
+  try {
+    if (["bus-announce", "bus-update", "bus-welcome"].includes(name) && !isStaff(interaction)) {
+      return interaction.reply({ content: "🔒 This command is for community staff only.", ephemeral: true });
+    }
+
+    switch (name) {
+      case "busbound":
+        return interaction.reply({ embeds: [panel("🚌 Welcome aboard!", "Welcome to **Brandon's Bus Bound Community**!\n\n🚍 Talk Bus Bound gameplay, routes, buses, and driving experiences.\n🗺️ Share your favorite routes and discoveries.\n🤝 Be respectful and help fellow drivers.\n\n**Real routes. Great rides. One community.**")] });
+      case "bus-help":
+        return interaction.reply({ embeds: [panel("🛠️ Bus Bound Bot Commands", "**Community**\n/busbound — welcome panel\n/bus-info — game overview\n/bus-routes — route sharing tips\n/bus-about — community details\n/bus-stats — server stats\n/bus-support — support guidance\n\n**Staff**\n/bus-announce — announcement\n/bus-update — community update\n/bus-welcome — welcome a member")] });
+      case "bus-info":
+        return interaction.reply({ embeds: [panel("🚍 About Bus Bound", "Bus Bound is a bus-driving simulation experience. Use this community to chat about gameplay, buses, routes, tips, and your experiences. Share game details and media in the appropriate channels.")] });
+      case "bus-routes":
+        return interaction.reply({ embeds: [panel("🗺️ Routes & Gameplay", "Share the route or map you're driving, your bus, favorite stops, and any useful tips. Keep discussions friendly and tag screenshots or clips where your server allows them.")] });
+      case "bus-about":
+        return interaction.reply({ embeds: [panel("🌿 About Our Community", "Brandon's Bus Bound Community is a place for Bus Bound players to connect, share their rides, discuss routes, and enjoy the game together.\n\n**Be kind. Drive safe in-game. Have fun!**")] });
+      case "bus-stats": {
+        const guild = interaction.guild;
+        if (!guild) return interaction.reply({ content: "Use this command inside the community server.", ephemeral: true });
+        return interaction.reply({ embeds: [panel("📊 Community Stats", `**Server:** ${guild.name}\n**Members:** ${guild.memberCount ?? "Unavailable"}\n**Channels:** ${guild.channels.cache.size}\n**Roles:** ${guild.roles.cache.size}`)] });
+      }
+      case "bus-support":
+        return interaction.reply({ embeds: [panel("🎫 Community Support", "Need help? Please describe your issue in the server's support/help channel and include relevant details. For account, game, or technical issues, avoid sharing passwords or private information.")] });
+      case "bus-announce": {
+        const message = interaction.options.getString("message", true);
+        return interaction.reply({ embeds: [panel("📣 Community Announcement", message)], allowedMentions: { parse: [] } });
+      }
+      case "bus-update": {
+        const title = interaction.options.getString("title", true);
+        const details = interaction.options.getString("details", true);
+        return interaction.reply({ embeds: [panel(`🧰 Community Update: ${title}`, details)], allowedMentions: { parse: [] } });
+      }
+      case "bus-welcome": {
+        const member = interaction.options.getUser("member", true);
+        return interaction.reply({ embeds: [panel("👋 Welcome Aboard!", `Welcome ${member} to **Brandon's Bus Bound Community**! We're glad you're here. Jump into the chats, share your Bus Bound adventures, and enjoy the ride!`)], allowedMentions: { users: [member.id] } });
+      }
+    }
+  } catch (error) {
+    console.error("Command error:", error);
+    const response = { content: "⚠️ Something went wrong while running that command.", ephemeral: true };
+    if (interaction.replied || interaction.deferred) await interaction.followUp(response).catch(() => {});
+    else await interaction.reply(response).catch(() => {});
+  }
+});
+
+(async () => {
+  try {
+    await registerCommands();
+    await client.login(BOT_TOKEN);
+  } catch (error) {
+    console.error("Startup failed:", error);
+    process.exit(1);
+  }
+})();
