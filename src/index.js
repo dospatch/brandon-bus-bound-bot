@@ -1,4 +1,5 @@
 require("dotenv").config();
+const http = require("node:http");
 const {
   Client, GatewayIntentBits, REST, Routes, SlashCommandBuilder,
   EmbedBuilder, PermissionFlagsBits
@@ -11,6 +12,17 @@ if (!BOT_TOKEN || !CLIENT_ID) {
 }
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
+// Lightweight HTTP health endpoint for Render Web Service hosting.
+const port = Number(process.env.PORT || 10000);
+http.createServer((req, res) => {
+  if (req.url === "/health" || req.url === "/") {
+    res.writeHead(200, { "content-type": "text/plain" });
+    res.end("Brandon Bus Bound bot is running.");
+  } else {
+    res.writeHead(404);
+    res.end("Not found");
+  }
+}).listen(port, "0.0.0.0", () => console.log(`Health server listening on ${port}`));
 const BRAND = "Brandon's Bus Bound Community";
 const COLOR = 0x2E8B57;
 
